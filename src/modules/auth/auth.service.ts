@@ -1,6 +1,6 @@
 import bcrypt from 'bcryptjs';
 
-import userRepository from '../users/user.repository.js';
+import userRepository from '../users/user.repository';
 
 // Returns a public user on success, or null for invalid credentials.
 async function verifyCredentials(username: string, password: string) {

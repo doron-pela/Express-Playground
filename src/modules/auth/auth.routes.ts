@@ -1,9 +1,9 @@
 import { Router } from 'express';
 import passport from 'passport';
 
-import { requireAuth } from '../../middleware/auth.middleware.js';
-import { requireCsrf } from '../../middleware/csrf.middleware.js';
-import authController from './auth.controller.js';
+import { requireAuth } from '@/middleware/auth.middleware';
+import { requireCsrf } from '@/middleware/csrf.middleware';
+import authController from './auth.controller';
 
 const router = Router();
 

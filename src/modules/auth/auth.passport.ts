@@ -1,8 +1,8 @@
 import passport from 'passport';
 import { Strategy as LocalStrategy } from 'passport-local';
 
-import userRepository from '../users/user.repository.js';
-import authService from './auth.service.js';
+import userRepository from '../users/user.repository';
+import authService from './auth.service';
 
 export function configurePassport(): void {
     // LocalStrategy reads "username" and "password" from the POST form.

@@ -1,6 +1,6 @@
 import bcrypt from 'bcryptjs';
 
-import userRepository from './user.repository.js';
+import userRepository from './user.repository';
 
 function isUniqueViolation(error: unknown): boolean {
     return (

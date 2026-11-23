@@ -1,14 +1,14 @@
 import express from 'express';
 import passport from 'passport';
 
-import pool from './config/db.js';
-import { sessionMiddleware } from './config/session.js';
-import { errorHandler } from './middleware/error.middleware.js';
-import { configurePassport } from './modules/auth/auth.passport.js';
-import authRouter from './modules/auth/auth.routes.js';
-import filepipeRouter from './modules/filepipe/filepipe.routes.js';
-import homeRouter from './modules/home/home.routes.js';
-import userRouter from './modules/users/user.routes.js';
+import pool from '@/config/db';
+import { sessionMiddleware } from '@/config/session';
+import { errorHandler } from '@/middleware/error.middleware';
+import { configurePassport } from '@/modules/auth/auth.passport';
+import authRouter from '@/modules/auth/auth.routes';
+import filepipeRouter from '@/modules/filepipe/filepipe.routes';
+import homeRouter from '@/modules/home/home.routes';
+import userRouter from '@/modules/users/user.routes';
 
 const app = express();
 

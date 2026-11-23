@@ -1,7 +1,7 @@
 import type { NextFunction, Request, Response } from 'express';
 
-import { getCsrfToken } from '../../middleware/csrf.middleware.js';
-import { loggedInPage, loginPage } from './auth.view.js';
+import { getCsrfToken } from '@/middleware/csrf.middleware';
+import { loggedInPage, loginPage } from './auth.view';
 
 function showLogin(req: Request, res: Response): void {
     const token = getCsrfToken(req);

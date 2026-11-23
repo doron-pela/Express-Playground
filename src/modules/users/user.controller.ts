@@ -1,9 +1,9 @@
 import type { Request, Response } from 'express';
 
-import { getCsrfToken } from '../../middleware/csrf.middleware.js';
-import userService from './user.service.js';
-import { registerUserSchema } from './user.schema.js';
-import { signupPage } from './user.view.js';
+import { getCsrfToken } from '@/middleware/csrf.middleware';
+import userService from './user.service';
+import { registerUserSchema } from './user.schema';
+import { signupPage } from './user.view';
 
 function showSignup(req: Request, res: Response): void {
     res.type('html').send(signupPage(getCsrfToken(req)));
