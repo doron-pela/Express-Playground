@@ -1,0 +1,806 @@
+
+
+============================================================
+FILE: .gitignore
+============================================================
+
+# ==========================================
+# Dependencies
+# ==========================================
+node_modules/
+jspm_packages/
+web_modules/
+
+# ==========================================
+# TypeScript / Build Output
+# ==========================================
+# Blocks the compiled JavaScript output folder (usually 'dist' or 'build')
+dist/
+build/
+out/
+# Blocks TypeScript build cache and incremental compilation files
+*.tsbuildinfo
+
+# ==========================================
+# Environment Variables & Secrets (CRITICAL)
+# ==========================================
+.env
+.env.local
+.env.*.local
+.env.development.local
+.env.test.local
+.env.production.local
+*.env
+
+# ==========================================
+# Logs and Runtime Data
+# ==========================================
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# ==========================================
+# Testing & Coverage
+# ==========================================
+coverage/
+.nyc_output/
+.jest/
+
+# ==========================================
+# IDEs and Editors
+# ==========================================
+.vscode/*
+!.vscode/extensions.json
+!.vscode/launch.json
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# ==========================================
+# Operating System Junk
+# ==========================================
+.DS_Store
+.DS_Store?
+._*
+Thumbs.db
+ehthumbs.db
+Icon?
+
+
+
+============================================================
+FILE: .prettierrc.json
+============================================================
+
+{
+  "plugins": ["@trivago/prettier-plugin-sort-imports"],
+  "importOrder": [
+    "<THIRD_PARTY_MODULES>",
+    "^@/[^/]+(/.*)?$",
+    "^\\.(?!.*\\.css$).*$",
+    "^.+\\.css$"
+  ],
+  "importOrderSeparation": true,
+  "importOrderSortSpecifiers": true,
+  "importOrderCaseInsensitive": true,
+  "singleQuote": true,
+  "printWidth": 80,
+  "tabWidth": 4
+}
+
+
+
+============================================================
+FILE: README.md
+============================================================
+
+.
+
+
+
+============================================================
+FILE: SCRIPTS.md
+============================================================
+
+# Project Scripts & Tooling Notes
+
+### TypeScript Compilation & Bundling
+
+- **Building for Production:** `npm run build` clears out old artifacts and compiles your TypeScript explicitly using your configuration.
+    ```json
+    "build": "rm -rf dist && tsc -p tsconfig.json"
+    ```
+- **Explicit Execution:** The `-p` flag explicitly points `tsc` to look for your `tsconfig.json`.
+
+### Direct TypeScript Execution via `tsx`
+
+- **Direct Execution:** In environments where a separate pre-bundled artifact isn't required, `tsx` handles TypeScript execution directly on the fly.
+    ```json
+    "start": "tsx src/app.ts"
+    ```
+- **Alternatives:** If you choose to switch to a strict compiled workflow, `start` can alternatively map to executing your compiled JavaScript bundle via `node dist/app.js`.
+
+
+
+============================================================
+FILE: esbuild.config.js
+============================================================
+
+import {build} from "esbuild";
+
+await build({
+  entryPoints: ["src/app.ts"],
+  outfile: "dist/app.js",
+  bundle: true,
+  platform: "node",
+  format: "esm",
+  target: "node20",
+  sourcemap: true,
+  packages: "external",
+});
+
+
+
+============================================================
+FILE: eslint.config.ts
+============================================================
+
+import js from "@eslint/js";
+import globals from "globals";
+import tseslint from "typescript-eslint";
+import nodePlugin from "eslint-plugin-n";
+import { defineConfig } from "eslint/config";
+import eslintConfigPrettier from "eslint-config-prettier";
+
+
+export default defineConfig([
+  { 
+    files: ["**/*.{js,mjs,cjs,ts,mts,cts}"], 
+    plugins: { js }, 
+    extends: ["js/recommended"], 
+    languageOptions: { globals: globals.browser } 
+  },
+  tseslint.configs.recommended,
+  nodePlugin.configs["flat/recommended-module"],
+  
+  // ALWAYS stays at the very end to disable formatting rules in ESLint
+  eslintConfigPrettier,
+]);
+
+
+
+============================================================
+FILE: file.txt
+============================================================
+
+This is another string of content I am writing into file.txt. It is a test script. And it will write. 
+        
+
+        I am trying to see what happens with spaces and newline characters as well. What happens now? Do I only see the text on the markup,
+        or is it being printed to the file too?
+
+
+============================================================
+FILE: package-json-notes
+============================================================
+
+{
+    "//": "A comment example for package.json scripts.",
+    "//": "The next line has -p meaning `pointing/using` tsconfig.json, which is the default behavior of tsc, but it's good to be explicit.",
+    "//": "If we want an actual bundle in production when we build, we run build, (perhaps preceeded by the typecheck script for safety's sake), then start (execute the built output in dist/)",
+    "build": "rm -rf dist && tsc -p tsconfig.json",
+    "//": "but this build step is not necessary for tsx to run the app, as tsx in production can run TypeScript files directly and we wont need a bundle at all!!",
+    "//": "Alternatively (using esbuild or regular tsc to build), start would be `node dist/app.js (tsc output)`, or node esbuild.config.js (build/bundle config)",
+    "start": "tsx src/app.ts"
+}
+
+
+
+============================================================
+FILE: package.json
+============================================================
+
+{
+  "name": "server-side-with-node",
+  "version": "1.0.0",
+  "description": "",
+  "main": "app.js",
+  "scripts": {
+    "dev": "tsx watch src/app.ts",
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "posttest": "npm run format",
+    "typecheck": "tsc --noEmit",
+    "//": "Alternatively (using esbuild or regular tsc to build), start would be `node dist/app.js (tsc output)`, or node esbuild.config.js (build/bundle config)",
+    "build": "rm -rf dist && tsc -p tsconfig.json",
+    "start": "tsx src/app.ts",
+    "format": "prettier --loglevel warn --write \"**/*.{ts,tsx,css,md}\""
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "express-session": "^1.19.0",
+    "lodash": "^4.17.23",
+    "passport": "^0.7.0",
+    "passport-local": "^1.0.0",
+    "pg": "^8.23.0",
+    "tsx": "^4.23.13",
+    "zod": "^4.6.5"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@trivago/prettier-plugin-sort-imports": "^6.0.2",
+    "@types/express": "^5.0.6",
+    "@types/lodash": "^4.17.25",
+    "@types/node": "^26.6.1",
+    "@types/pg": "^8.23.1",
+    "eslint": "^10.11.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-n": "^18.3.0",
+    "globals": "^17.12.0",
+    "prettier": "^3.9.8",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.70.1"
+  }
+}
+
+
+
+============================================================
+FILE: project-structure.txt
+============================================================
+
+Project structure generated on: Thu, Sep 17, 2026  7:28:06 PM
+Root: /c/Users/doron/Downloads/Server-Side-With-Node
+
+============================================================
+PROJECT TREE
+============================================================
+
+├── .
+├── app.js
+├── file.txt
+├── package.json
+├── package-lock.json
+├── project-structure.txt
+
+
+
+============================================================
+FILE: src/app.ts
+============================================================
+
+import express from 'express';
+
+import pool from '@/config/db';
+import { errorHandler } from '@/middleware/error.middleware';
+import filepipeRouter from '@/modules/filepipe/filepipe.routes';
+import homeRouter from '@/modules/home/home.routes';
+import userRouter from '@/modules/users/user.routes';
+
+// Application composition and configuration.
+const app = express();
+
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+// Preserve the exact public URL paths of the original application.
+app.use('/user', userRouter);
+app.use('/filepipe', filepipeRouter);
+app.use('/', homeRouter);
+
+// Express error handlers must be registered after the routes.
+app.use(errorHandler);
+
+// Keep app.ts as the executable entry point: package.json remains unchanged.
+const port = Number(process.env.PORT ?? 4000);
+const host = process.env.HOST ?? '127.0.0.1';
+
+const server = app.listen(port, host, () => {
+    console.log(`Server running at http://${host}:${port}/`);
+});
+
+// Close the HTTP listener and PostgreSQL pool during a graceful shutdown.
+function shutdown() {
+    server.close(() => {
+        void pool.end().then(() => process.exit(0)).catch((error: unknown) => {
+            console.error('Database shutdown failed:', error);
+            process.exit(1);
+        });
+    });
+}
+
+process.on('SIGINT', shutdown);
+process.on('SIGTERM', shutdown);
+
+export { app };
+export default app;
+
+
+
+============================================================
+FILE: src/config/db.ts
+============================================================
+
+import dotenv from 'dotenv';
+import { Pool } from 'pg';
+
+// Preserve the original .env.local for development and .env for production.
+// Already-defined environment variables take precedence (dotenv's default).
+dotenv.config({
+    path: process.env.NODE_ENV === 'production' ? '.env' : '.env.local',
+});
+
+// pg automatically reads PGHOST, PGUSER, PGDATABASE, PGPASSWORD, and PGPORT.
+// Avoid explicitly passing potentially undefined options with strict TS settings.
+// Reuse this one pool across the whole application.
+const pool = new Pool();
+
+export default pool;
+
+
+
+============================================================
+FILE: src/config/dbScript.ts
+============================================================
+
+#!/usr/bin/env node
+
+// Compatibility entry point: retain the location of your original seed script.
+import { seed } from '../scripts/seed.js';
+
+const connectionString = process.argv[2];
+if (!connectionString) {
+    console.error('Usage: tsx src/config/dbScript.ts <postgres-connection-url>');
+    process.exitCode = 1;
+} else {
+    seed(connectionString).catch((error: unknown) => {
+        console.error('Seeding failed:', error);
+        process.exitCode = 1;
+    });
+}
+
+
+
+============================================================
+FILE: src/file.txt
+============================================================
+
+This is another string of content I am writing into file.txt. It is a test script. And it will write. 
+        
+
+        I am trying to see what happens with spaces and newline characters as well. What happens now?
+
+
+
+============================================================
+FILE: src/middleware/error.middleware.ts
+============================================================
+
+import type { ErrorRequestHandler } from 'express';
+
+// Express 5 forwards rejected async route handlers here automatically.
+export const errorHandler: ErrorRequestHandler = (error: unknown, _req, res, next) => {
+    if (res.headersSent) return next(error);
+
+    console.error(error);
+    res.status(500).json({ error: 'Internal server error' });
+};
+
+
+
+============================================================
+FILE: src/modules/filepipe/filepipe.controller.ts
+============================================================
+
+import type { Request, Response } from 'express';
+
+import filepipeService from './filepipe.service';
+
+function escapeHtml(value: string): string {
+    const entities: Record<string, string> = {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;',
+    };
+    return value.replace(/[&<>"']/g, (character) => entities[character]!);
+}
+
+async function getFilepipe(_req: Request, res: Response): Promise<void> {
+    const contents = await filepipeService.writeAndReadFile();
+    res.type('html').send(`<h1>${escapeHtml(contents)}</h1>`);
+}
+
+export default { getFilepipe };
+
+
+
+============================================================
+FILE: src/modules/filepipe/filepipe.routes.ts
+============================================================
+
+import { Router } from 'express';
+
+import filepipeController from './filepipe.controller';
+
+const router = Router();
+router.get('/', filepipeController.getFilepipe);
+
+export default router;
+
+
+
+============================================================
+FILE: src/modules/filepipe/filepipe.service.ts
+============================================================
+
+import { readFile, writeFile } from 'node:fs/promises';
+
+const filePath = './file.txt';
+
+const fileContents = `This is another string of content I am writing into file.txt. It is a test script. And it will write. 
+        \n
+        I am trying to see what happens with spaces and newline characters as well. What happens now? Do I only see the text on the markup,
+        or is it being printed to the file too?`;
+
+async function writeAndReadFile() {
+    await writeFile(filePath, fileContents);
+    return readFile(filePath, 'utf-8');
+}
+
+export default { writeAndReadFile };
+
+
+
+============================================================
+FILE: src/modules/home/home.controller.ts
+============================================================
+
+import type { Request, Response } from 'express';
+import _ from 'lodash';
+
+function getHome(_req: Request, res: Response): void {
+    res.send('<p>This is some text in response</p>');
+    console.log('Some random number between 2 and 20:\n');
+    const rand = _.random(2, 20);
+    console.log(rand);
+}
+
+export default { getHome };
+
+
+
+============================================================
+FILE: src/modules/home/home.routes.ts
+============================================================
+
+import { Router } from 'express';
+
+import homeController from './home.controller';
+
+const router = Router();
+router.get('/', homeController.getHome);
+
+export default router;
+
+
+
+============================================================
+FILE: src/modules/users/user.controller.ts
+============================================================
+
+import type { Request, Response } from 'express';
+
+import userService from './user.service';
+import { registerUserSchema } from './user.schema';
+import { signupPage } from './user.view';
+
+// Express handlers send responses; their return values are not HTTP responses.
+function showSignup(_req: Request, res: Response): void {
+    res.type('html').send(signupPage);
+}
+
+async function register(req: Request, res: Response): Promise<void> {
+    const parsed = registerUserSchema.safeParse(req.body);
+
+    if (!parsed.success) {
+        res.status(400).json({ error: 'Invalid username or password' });
+        return;
+    }
+
+    const { username, password } = parsed.data;
+    const result = await userService.register(username, password);
+
+    if (!result.ok) {
+        res.status(400).json({ error: `${result.reason}` });
+        return;
+    }
+
+    // Preserve the original successful response and redirect behavior.
+    res.type('html').send(`
+        <h1>POST request received</h1>
+        <p>Redirecting you to the home page shortly...</p>
+        <script>
+            setTimeout(() => {
+                window.location.href = '/';
+            }, 3000);
+        </script>
+    `);
+}
+
+export default { showSignup, register };
+
+
+
+============================================================
+FILE: src/modules/users/user.repository.ts
+============================================================
+
+import pool from '@/config/db';
+
+export type PublicUser = { id: number; username: string };
+
+async function getAllUsernames(): Promise<PublicUser[]> {
+    const result = await pool.query<PublicUser>(
+        'SELECT id, username FROM usernames ORDER BY id',
+    );
+    return result.rows;
+}
+
+async function insertUsername(
+    username: string,
+    passwordHash: string,
+): Promise<PublicUser> {
+    // Keep the original usernames table and password column unchanged.
+    // The password column now contains a bcrypt hash, never a raw password.
+    const { rows } = await pool.query<PublicUser>(
+        `INSERT INTO usernames (username, password)
+         VALUES ($1, $2)
+         RETURNING id, username`,
+        [username, passwordHash],
+    );
+    return rows[0]!;
+}
+
+export default { getAllUsernames, insertUsername };
+
+
+
+============================================================
+FILE: src/modules/users/user.routes.ts
+============================================================
+
+import { Router } from 'express';
+
+import userController from './user.controller';
+
+const router = Router();
+router.get('/', userController.showSignup);
+router.post('/', userController.register);
+
+export default router;
+
+
+
+============================================================
+FILE: src/modules/users/user.schema.ts
+============================================================
+
+import { z } from 'zod';
+
+// Runtime validation is necessary: TypeScript types do not validate HTTP input.
+export const registerUserSchema = z.object({
+    username: z.string().trim().min(1).max(255),
+    password: z.string().min(1),
+});
+
+
+
+============================================================
+FILE: src/modules/users/user.service.ts
+============================================================
+
+import bcrypt from 'bcryptjs';
+
+import userRepository from './user.repository';
+
+async function register(username: string, password: string) {
+    // bcrypt has a 72-BYTE input limit, not a 72-character limit.
+    if (Buffer.byteLength(password, 'utf8') > 72) {
+        return { ok: false, reason: 'PASSWORD_TOO_LONG' } as const;
+    }
+
+    const passwordHash = await bcrypt.hash(password, 12);
+    const user = await userRepository.insertUsername(username, passwordHash);
+    return { ok: true, user } as const;
+}
+
+export default { register };
+
+
+
+============================================================
+FILE: src/modules/users/user.view.ts
+============================================================
+
+// Preserve the original sign-up page exactly as an HTML string.
+// This remains temporary, framework-independent server-rendered HTML.
+export const signupPage = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Sign Up</title>
+</head>
+<body style="margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f3f4f6; display: flex; justify-content: center; align-items: center; min-height: 100vh;">
+
+  <div style="background-color: #ffffff; padding: 36px 32px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08); width: 100%; max-width: 380px; box-sizing: border-box;">
+    
+    <h1 style="margin: 0 0 24px 0; font-size: 24px; font-weight: 700; color: #111827; text-align: center;">
+      Sign Up
+    </h1>
+    
+    <form action="/user" method="POST" style="display: flex; flex-direction: column;">
+      
+      <label for="username" style="margin-bottom: 6px; font-size: 14px; font-weight: 600; color: #374151;">
+        Username
+      </label>
+      <input 
+        id="username" 
+        name="username" 
+        placeholder="Enter a username" 
+        type="text" 
+        style="padding: 10px 12px; margin-bottom: 18px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 15px; color: #111827; outline: none; box-sizing: border-box;" 
+      />
+      
+      <label for="password" style="margin-bottom: 6px; font-size: 14px; font-weight: 600; color: #374151;">
+        Password
+      </label>
+      <input 
+        id="password" 
+        name="password" 
+        placeholder="••••••••" 
+        type="password" 
+        style="padding: 10px 12px; margin-bottom: 24px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 15px; color: #111827; outline: none; box-sizing: border-box;" 
+      />
+      
+      <button 
+        type="submit" 
+        style="background-color: #2563eb; color: #ffffff; padding: 12px; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer;"
+      >
+        Sign Up
+      </button>
+      
+    </form>
+  </div>
+
+</body>
+</html>
+
+     `;
+
+
+
+============================================================
+FILE: src/scripts/seed.ts
+============================================================
+
+import bcrypt from 'bcryptjs';
+import { Client } from 'pg';
+
+// Usage remains: node/tsx src/config/dbScript.ts <postgres-connection-url>
+// This script is intentionally separate from the HTTP application.
+export async function seed(connectionString: string) {
+    const client = new Client({ connectionString });
+    console.log('seeding...');
+    await client.connect();
+
+    try {
+        await client.query(`
+            CREATE TABLE IF NOT EXISTS usernames (
+                id INTEGER PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
+                username VARCHAR(255),
+                password VARCHAR(255)
+            );
+        `);
+
+        // `as const` preserves each pair as a tuple, so both values are
+        // strings even with noUncheckedIndexedAccess enabled.
+        for (const [username, password] of [
+            ['Bryan', 'password1'],
+            ['Odin', 'password2'],
+            ['Damon', 'password3'],
+        ] as const) {
+            const passwordHash = await bcrypt.hash(password, 12);
+            await client.query(
+                'INSERT INTO usernames (username, password) VALUES ($1, $2)',
+                [username, passwordHash],
+            );
+        }
+        console.log('done');
+    } finally {
+        await client.end();
+    }
+}
+
+
+
+============================================================
+FILE: tsconfig.json
+============================================================
+
+{
+  // Visit https://aka.ms/tsconfig to read more about this file
+  "compilerOptions": {
+    // File Layout
+    "rootDir": "./src",
+    "outDir": "./dist",
+
+    // Environment Settings
+    // See also https://aka.ms/tsconfig/module
+
+    //These two are the settings that determine how modules are resolved and how they are emitted.
+    //"module" specifies to typescript, the module system to use when emitting JavaScript code,
+    // while "moduleResolution" determines how TypeScript resolves module imports during compilation.
+    //Use these two together when using a bundler to like we are (to bridge ts and node runtime): esbuild.
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+
+    "target": "esnext",
+
+    // For nodejs:
+    // "lib": ["esnext"],
+    "types": ["node"],
+    // and npm install -D @types/node
+
+    // Other Outputs
+    "sourceMap": true,
+    "declaration": true,
+    "declarationMap": true,
+
+    //base
+    "paths": {
+      "@/*": ["./src/*"]
+    },
+
+    // Stricter Typechecking Options
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+
+    // Style Options
+    // "noImplicitReturns": true,
+    // "noImplicitOverride": true,
+    // "noUnusedLocals": true,
+    // "noUnusedParameters": true,
+    // "noFallthroughCasesInSwitch": true,
+    // "noPropertyAccessFromIndexSignature": true,
+
+    // Recommended Options
+    "strict": true,
+    "jsx": "react-jsx",
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "noUncheckedSideEffectImports": true,
+    "moduleDetection": "force",
+    "skipLibCheck": true
+  },
+  "include": [
+    //The glob pattern (the wildcard * is a placeholder):
+    // Exception: '**/' -> any folders + recursively/
+    //*.ts -> any ''
+    "src/**/*.ts" // Scans full source code.
+  ]
+}
+
