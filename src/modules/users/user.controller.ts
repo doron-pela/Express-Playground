@@ -2,39 +2,34 @@ import type { Request, Response } from 'express';
 
 import userService from './user.service';
 import { registerUserSchema } from './user.schema';
-import { signupPage } from './user.view';
+import { signupPage } from './user.view'; // Unchanged file from main.
 
-// Express handlers send responses; their return values are not HTTP responses.
 function showSignup(_req: Request, res: Response): void {
     res.type('html').send(signupPage);
 }
 
 async function register(req: Request, res: Response): Promise<void> {
-    const parsed = registerUserSchema.safeParse(req.body);
-
-    if (!parsed.success) {
-        res.status(400).json({ error: 'Invalid username or password' });
+    const validation = registerUserSchema.safeParse(req.body);
+    if (!validation.success) {
+        res.status(400).json({ error: 'INVALID_INPUT', message: 'Invalid registration' });
         return;
     }
 
-    const { username, password } = parsed.data;
-    const result = await userService.register(username, password);
+    const [error, registeredUser] = await userService.registerUser(
+        validation.data.username,
+        validation.data.password,
+    );
 
-    if (!result.ok) {
-        res.status(400).json({ error: `${result.reason}` });
+    if (error) {
+        const httpStatus = error.code === 'USERNAME_TAKEN' ? 409 : 400;
+        res.status(httpStatus).json({
+            error: error.code,
+            message: error.message,
+        });
         return;
     }
 
-    // Preserve the original successful response and redirect behavior.
-    res.type('html').send(`
-        <h1>POST request received</h1>
-        <p>Redirecting you to the home page shortly...</p>
-        <script>
-            setTimeout(() => {
-                window.location.href = '/';
-            }, 3000);
-        </script>
-    `);
+    res.status(201).json({ user: registeredUser });
 }
 
 export default { showSignup, register };

@@ -2,14 +2,47 @@
 // learn more about it in the docs: https://pris.ly/d/prisma-schema
 
 // Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
-  provider = "prisma-client"
-  output   = "./src/generated/prisma"
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  importFileExtension = "ts" // Your project runs TypeScript with tsx.
 }
 
 datasource db {
   provider = "postgresql"
 }
 
+enum RefreshTokenStatus {
+  ACTIVE  // May be exchanged for one new token pair.
+  USED    // Already exchanged. Reuse is suspicious.
+  REVOKED // Explicitly disabled by logout or replay detection.
+}
 
+model User {
+  // Keep the integer IDs and table name from the original main branch.
+  id           Int            @id @default(autoincrement())
+  username     String         @unique @db.VarChar(255)
+  passwordHash String         @map("password") @db.VarChar(255)
+  refreshTokens RefreshToken[]
+
+  @@map("usernames")
+}
+
+model RefreshToken {
+  // jti is the unique JWT ID, so a second numeric primary key is unnecessary.
+  jti             String             @id @db.Uuid
+  familyId        String             @db.Uuid
+  userId          Int
+  user            User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status          RefreshTokenStatus @default(ACTIVE)
+  expiresAt       DateTime           // Expiration of THIS refresh token.
+  familyExpiresAt DateTime           // Absolute expiration of the original login.
+  createdAt       DateTime           @default(now())
+  usedAt          DateTime?
+
+  // Fast lookups of ACTIVE members of a family for logout/replay revocation.
+  //Used for get by queries. Where familyId = ? and status = ?
+  @@index([familyId, status])
+  // Useful for user-scoped logout-all/account management queries.
+  @@index([userId])
+}

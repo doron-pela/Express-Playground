@@ -1,27 +1,23 @@
-import pool from '@/config/db';
+import { prisma } from '@/config/prisma';
 
-export type PublicUser = { id: number; username: string };
-
-async function getAllUsernames(): Promise<PublicUser[]> {
-    const result = await pool.query<PublicUser>(
-        'SELECT id, username FROM usernames ORDER BY id',
-    );
-    return result.rows;
+// Database operations for users live in their feature's repository.
+function findByUsername(username: string) {
+    // Password hash is needed here ONLY for login verification.
+    return prisma.user.findUnique({ where: { username } });
 }
 
-async function insertUsername(
-    username: string,
-    passwordHash: string,
-): Promise<PublicUser> {
-    // Keep the original usernames table and password column unchanged.
-    // The password column now contains a bcrypt hash, never a raw password.
-    const { rows } = await pool.query<PublicUser>(
-        `INSERT INTO usernames (username, password)
-         VALUES ($1, $2)
-         RETURNING id, username`,
-        [username, passwordHash],
-    );
-    return rows[0]!;
+function findPublicById(userId: number) {
+    return prisma.user.findUnique({
+        where: { id: userId },
+        select: { id: true, username: true }, // Never expose passwordHash.
+    });
 }
 
-export default { getAllUsernames, insertUsername };
+function createUser(username: string, passwordHash: string) {
+    return prisma.user.create({
+        data: { username, passwordHash },
+        select: { id: true, username: true },
+    });
+}
+
+export default { findByUsername, findPublicById, createUser };

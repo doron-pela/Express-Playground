@@ -1,40 +1,39 @@
 import express from 'express';
+import passport from 'passport';
 
-import pool from '@/config/db';
+import { env } from '@/config/env';
+import { prisma } from '@/config/prisma';
 import { errorHandler } from '@/middleware/error.middleware';
+import { configurePassport } from '@/modules/auth/auth.passport';
+import authRouter from '@/modules/auth/auth.routes';
 import filepipeRouter from '@/modules/filepipe/filepipe.routes';
 import homeRouter from '@/modules/home/home.routes';
 import userRouter from '@/modules/users/user.routes';
 
-// Application composition and configuration.
 const app = express();
 
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+// JSON and HTML forms can coexist; Passport-JWT needs no Express session.
+app.use(express.json({ limit: '100kb' }));
+app.use(express.urlencoded({ extended: true, limit: '100kb' }));
 
-// Preserve the exact public URL paths of the original application.
-app.use('/user', userRouter);
-app.use('/filepipe', filepipeRouter);
-app.use('/', homeRouter);
+configurePassport(); // Registers LocalStrategy and JwtStrategy once at startup.
+app.use(passport.initialize());
 
-// Express error handlers must be registered after the routes.
-app.use(errorHandler);
+app.use('/auth', authRouter);
+app.use('/user', userRouter); // Original signup route, now Prisma-backed.
+app.use('/filepipe', filepipeRouter); // Unchanged module from main.
+app.use('/', homeRouter); // Unchanged module from main.
 
-// Keep app.ts as the executable entry point: package.json remains unchanged.
-const port = Number(process.env.PORT ?? 4000);
-const host = process.env.HOST ?? '127.0.0.1';
+app.use(errorHandler); // ALWAYS after routes.
 
-const server = app.listen(port, host, () => {
-    console.log(`Server running at http://${host}:${port}/`);
+const server = app.listen(env.PORT, env.HOST, () => {
+    console.log(`Server running at http://${env.HOST}:${env.PORT}/`);
 });
 
-// Close the HTTP listener and PostgreSQL pool during a graceful shutdown.
-function shutdown() {
-    server.close(() => {
-        void pool.end().then(() => process.exit(0)).catch((error: unknown) => {
-            console.error('Database shutdown failed:', error);
-            process.exit(1);
-        });
+function shutdown(): void {
+    server.close(async () => {
+        await prisma.$disconnect();
+        process.exit(0);
     });
 }
 
