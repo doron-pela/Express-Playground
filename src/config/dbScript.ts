@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 // Compatibility entry point: retain the location of your original seed script.
-import { seed } from '../scripts/seed.js';
+import { seed } from '../scripts/seed';
 
 const connectionString = process.argv[2];
 if (!connectionString) {

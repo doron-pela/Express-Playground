@@ -66,3 +66,5 @@ coverage/
 Thumbs.db
 ehthumbs.db
 Icon?
+
+/prisma/src/generated/prisma
