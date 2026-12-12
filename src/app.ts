@@ -6,7 +6,7 @@ import { prisma } from '@/config/prisma';
 import { errorHandler } from '@/middleware/error.middleware';
 import { configurePassport } from '@/modules/auth/auth.passport';
 import authRouter from '@/modules/auth/auth.routes';
-import filepipeRouter from '@/modules/filepipe/filepipe.routes';
+// import filepipeRouter from '@/modules/filepipe/filepipe.routes';
 import homeRouter from '@/modules/home/home.routes';
 import userRouter from '@/modules/users/user.routes';
 
@@ -21,7 +21,7 @@ app.use(passport.initialize());
 
 app.use('/auth', authRouter);
 app.use('/user', userRouter); // Original signup route, now Prisma-backed.
-app.use('/filepipe', filepipeRouter); // Unchanged module from main.
+// app.use('/filepipe', filepipeRouter); // Unchanged module from main.
 app.use('/', homeRouter); // Unchanged module from main.
 
 app.use(errorHandler); // ALWAYS after routes.
@@ -33,7 +33,7 @@ const server = app.listen(env.PORT, env.HOST, () => {
 function shutdown(): void {
     server.close(async () => {
         await prisma.$disconnect();
-        process.exit(0);
+        throw new Error('Server shutdown complete.'); // Exit with non-zero code to indicate shutdown.
     });
 }
 

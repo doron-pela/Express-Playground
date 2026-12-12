@@ -1,37 +1,46 @@
 import bcrypt from 'bcryptjs';
-import { Client } from 'pg';
 
-// Usage remains: node/tsx src/config/dbScript.ts <postgres-connection-url>
-// This script is intentionally separate from the HTTP application.
-export async function seed(connectionString: string) {
-    const client = new Client({ connectionString });
-    console.log('seeding...');
-    await client.connect();
+import { prisma } from '../config/prisma';
 
-    try {
-        await client.query(`
-            CREATE TABLE IF NOT EXISTS usernames (
-                id INTEGER PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
-                username VARCHAR(255),
-                password VARCHAR(255)
-            );
-        `);
-
-        // `as const` preserves each pair as a tuple, so both values are
-        // strings even with noUncheckedIndexedAccess enabled.
-        for (const [username, password] of [
-            ['Bryan', 'password1'],
-            ['Odin', 'password2'],
-            ['Damon', 'password3'],
-        ] as const) {
-            const passwordHash = await bcrypt.hash(password, 12);
-            await client.query(
-                'INSERT INTO usernames (username, password) VALUES ($1, $2)',
-                [username, passwordHash],
-            );
-        }
-        console.log('done');
-    } finally {
-        await client.end();
+async function seed(): Promise<void> {
+    // Only insert example accounts into development databases.
+    if (process.env.NODE_ENV === 'production') {
+        throw new Error('Development seed cannot run in production');
     }
+
+    const testPassword = process.env.SEED_PASSWORD;
+
+    if (!testPassword || testPassword.length < 12) {
+        throw new Error('SEED_PASSWORD must contain at least 12 characters');
+    }
+
+    // bcrypt checks the first 72 BYTES, not the first 72 characters.
+    if (Buffer.byteLength(testPassword, 'utf8') > 72) {
+        throw new Error('SEED_PASSWORD cannot exceed 72 UTF-8 bytes');
+    }
+
+    const passwordHash = await bcrypt.hash(testPassword, 12);
+
+    for (const username of ['Bryan', 'Odin', 'Damon']) {
+        await prisma.user.upsert({
+            where: { username },
+
+            // Preserve existing users and their password hashes.
+            update: {},
+
+            // Create the user only if the username doesn't already exist.
+            create: { username, passwordHash },
+        });
+    }
+
+    console.log('Development users seeded.');
+}
+
+try {
+    await seed();
+} catch (error) {
+    console.error('Seeding failed:', error);
+    process.exitCode = 1;
+} finally {
+    await prisma.$disconnect();
 }
